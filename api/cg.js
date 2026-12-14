@@ -6,7 +6,7 @@ const ALLOWED_UPSTREAMS = {
   gt: 'https://api.geckoterminal.com/api/v2',
   jup: 'https://lite-api.jup.ag',
 };
-const ALLOWED_PATH_RE = /^\/[a-zA-Z0-9/_-]+$/;
+const ALLOWED_PATH_RE = /^\/[a-zA-Z0-9/_,-]+$/;
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
