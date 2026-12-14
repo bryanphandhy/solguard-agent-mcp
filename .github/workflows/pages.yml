@@ -28,11 +28,12 @@ jobs:
         run: npm run check
       - name: Stage static site artifact
         run: |
-          mkdir -p _site/src/api _site/src/engine
-          cp index.html _site/
+          mkdir -p _site/src/api _site/src/engine _site/docs
+          cp index.html demo.html _site/
           cp src/styles.css src/app.js _site/src/
           cp src/api/client.js _site/src/api/
           cp src/engine/agent_core.js _site/src/engine/
+          cp docs/*.png _site/docs/
           touch _site/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
