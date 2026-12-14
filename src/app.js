@@ -427,6 +427,26 @@ document.querySelectorAll('.vault-chip').forEach((b) => {
 $('btnRunWhy').addEventListener('click', () => runWhy($('whyTokenInput').value));
 document.querySelectorAll('.why-chip').forEach((b) => b.addEventListener('click', () => runWhy(b.dataset.tok)));
 $('btnCopyMcpCfg').addEventListener('click', () => copyText($('mcpConfigBlock').textContent, 'Copied MCP server config JSON!'));
+if ($('btnTestRemoteMcp')) {
+  $('btnTestRemoteMcp').addEventListener('click', async () => {
+    const out = $('remoteMcpOut');
+    out.classList.remove('hidden');
+    out.textContent = 'Calling https://solguard-agent-mcp.vercel.app/api/mcp (JSON-RPC tools/list)…';
+    try {
+      const endpoint = /\.vercel\.app$/i.test(location.hostname) ? '/api/mcp' : 'https://solguard-agent-mcp.vercel.app/api/mcp';
+      const r = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+      });
+      const json = await r.json();
+      const names = (json?.result?.tools || []).map((t) => t.name);
+      out.textContent = JSON.stringify({ status: r.status, endpoint, toolsCount: names.length, tools: names }, null, 2);
+    } catch (err) {
+      out.textContent = `Remote MCP test error: ${err?.message || err}`;
+    }
+  });
+}
 
 $('btnTheme').addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

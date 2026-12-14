@@ -215,21 +215,27 @@
       <div class="split-grid">
         <div class="card">
           <div class="card-head">
-            <h2>1. Mount in Claude Desktop / Cursor / Antigravity</h2>
+            <h2>1. Instant Remote HTTP MCP (Zero Install!)</h2>
             <button id="btnCopyMcpCfg" class="btn-primary" type="button">Copy JSON</button>
           </div>
-          <p class="muted">Zero npm install required — pure Node 20+ stdio JSON-RPC 2.0 MCP Server exposing all 5 citation-grounded tools.</p>
+          <p class="muted">Connect immediately via public Streamable HTTP JSON-RPC 2.0 endpoint — or mount local Stdio <code>node mcp-server.mjs</code> offline with 0 dependencies.</p>
           <pre id="mcpConfigBlock" class="code-block mono">{
   "mcpServers": {
-    "solguard-agent-mcp": {
+    "solguard-agent-mcp-remote": {
+      "url": "https://solguard-agent-mcp.vercel.app/api/mcp"
+    },
+    "solguard-agent-mcp-stdio": {
       "command": "node",
       "args": ["/path/to/solguard-agent-mcp/mcp-server.mjs"],
-      "env": {
-        "COINGECKO_API_KEY": ""
-      }
+      "env": { "COINGECKO_API_KEY": "" }
     }
   }
 }</pre>
+          <div class="row-actions" style="margin-top: 10px;">
+            <button id="btnTestRemoteMcp" class="btn-soft" type="button">🔌 Ping Live /api/mcp (tools/list)</button>
+            <a class="btn-soft" href="./api/mcp" target="_blank" rel="noopener">Inspect Manifest ↗</a>
+          </div>
+          <pre id="remoteMcpOut" class="code-block mono hidden" style="margin-top: 10px;"></pre>
         </div>
 
         <div class="card">

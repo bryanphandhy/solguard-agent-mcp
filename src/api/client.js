@@ -130,8 +130,22 @@ async function fetchCached(key, url, { ttlMs = 60_000, queue = jupQueue, headers
   return p;
 }
 
+function isVercelRuntime() {
+  try {
+    return typeof location !== 'undefined' && /\.vercel\.app$/i.test(location.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function cgUrl(pathAndQuery) {
   const { key, tier } = getApiConfig();
+  if (isVercelRuntime()) {
+    const [rawPath, rawQuery = ''] = pathAndQuery.split('?');
+    const sep = rawQuery ? '&' : '';
+    const headers = key ? (tier === 'pro' ? { 'x-cg-pro-api-key': key } : { 'x-cg-demo-api-key': key }) : {};
+    return { url: `/api/cg?host=cg&path=${encodeURIComponent(rawPath)}${sep}${rawQuery}`, headers };
+  }
   if (key && tier === 'pro') {
     return { url: `https://pro-api.coingecko.com/api/v3${pathAndQuery}`, headers: { 'x-cg-pro-api-key': key } };
   }
@@ -141,6 +155,15 @@ function cgUrl(pathAndQuery) {
   };
 }
 
+function gtUrl(pathAndQuery) {
+  if (isVercelRuntime()) {
+    const [rawPath, rawQuery = ''] = pathAndQuery.split('?');
+    const sep = rawQuery ? '&' : '';
+    return `/api/cg?host=gt&path=${encodeURIComponent(rawPath)}${sep}${rawQuery}`;
+  }
+  return `https://api.geckoterminal.com/api/v2${pathAndQuery}`;
+}
+
 export async function fetchReferencePrices() {
   const ids = Object.values(KNOWN_TOKENS).map((t) => t.cgId).join(',');
   const { url, headers } = cgUrl(`/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true`);
@@ -148,18 +171,18 @@ export async function fetchReferencePrices() {
 }
 
 export async function fetchTokenInfo(mint) {
-  const url = `https://api.geckoterminal.com/api/v2/networks/solana/tokens/${encodeURIComponent(mint)}/info`;
+  const url = gtUrl(`/networks/solana/tokens/${encodeURIComponent(mint)}/info`);
   return fetchCached(`gt_info_${mint}`, url, { ttlMs: 180_000, queue: gtQueue });
 }
 
 export async function fetchTokenPools(mint) {
-  const url = `https://api.geckoterminal.com/api/v2/networks/solana/tokens/${encodeURIComponent(mint)}/pools?page=1`;
+  const url = gtUrl(`/networks/solana/tokens/${encodeURIComponent(mint)}/pools?page=1`);
   return fetchCached(`gt_pools_${mint}`, url, { ttlMs: 90_000, queue: gtQueue });
 }
 
 export async function fetchScoutFeedPools() {
-  const n = await fetchCached('gt_new_scout', 'https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1', { ttlMs: 90_000, queue: gtQueue, retries: 2 });
-  const t = await fetchCached('gt_trend_scout', 'https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1', { ttlMs: 90_000, queue: gtQueue, retries: 2 });
+  const n = await fetchCached('gt_new_scout', gtUrl('/networks/solana/new_pools?page=1'), { ttlMs: 90_000, queue: gtQueue, retries: 2 });
+  const t = await fetchCached('gt_trend_scout', gtUrl('/networks/solana/trending_pools?page=1'), { ttlMs: 90_000, queue: gtQueue, retries: 2 });
   const list = [
     ...(t.ok && Array.isArray(t.data?.data) ? t.data.data : []),
     ...(n.ok && Array.isArray(n.data?.data) ? n.data.data : []),

@@ -1,9 +1,11 @@
 # SolGuard Agent MCP — Grounded Solana AI Agent Guardrails & Intelligence Runtime
 
-**Live Interactive Agent Console (CoinGecko Moon Light + Dark Mode):** https://bryanphandhy.github.io/solguard-agent-mcp/  
-**Demo Video (HD 720p, 2m 14s narrated — instant in-browser player):** https://bryanphandhy.github.io/solguard-agent-mcp/demo.html ([Release v1.0.0 MP4](https://github.com/bryanphandhy/solguard-agent-mcp/releases/tag/v1.0.0))  
+**Live Production Console (Vercel + Public Remote HTTP MCP):** https://solguard-agent-mcp.vercel.app/  
+**Instant Remote MCP Endpoint (Zero Install — Claude/Cursor/Antigravity):** `https://solguard-agent-mcp.vercel.app/api/mcp` (`GET` manifest · `POST` JSON-RPC 2.0)  
+**GitHub Pages Mirror:** https://bryanphandhy.github.io/solguard-agent-mcp/  
+**Demo Video (HD 720p, 2m 14s narrated — instant in-browser player):** https://solguard-agent-mcp.vercel.app/demo.html ([Release v1.0.0 MP4](https://github.com/bryanphandhy/solguard-agent-mcp/releases/tag/v1.0.0))  
 **Track:** CoinGecko *Long Tail* Hackathon — **AI Agents**  
-**License:** MIT · **Runtime Dependencies:** `0` (`Node >= 20`, real Stdio JSON-RPC 2.0 MCP Server + CLI + Web Console) · **Tests:** `20 / 20` passing (including live MCP JSON-RPC subprocess test)
+**License:** MIT · **Runtime Dependencies:** `0` (`Node >= 20`, Public Remote HTTP MCP + Stdio JSON-RPC 2.0 MCP Server + CLI + Web Console) · **Tests:** `21 / 21` passing (including live Remote HTTP + Stdio MCP JSON-RPC subprocess tests)
 
 > *"Autonomous agents that verify before they act."*  
 > **SolGuard Agent MCP** is a **real, zero-dependency Model Context Protocol (MCP) Server (`mcp-server.mjs`)**, **Autonomous CLI (`cli.mjs`)**, and **Live Interactive Web Agent Console** powered by **CoinGecko API & Jupiter**. Every single decision (`ALLOW` / `WARN` / `BLOCK`, `PASS` / `CAUTION` / `REJECT`, `COMPLIANT` / `ACTION_REQUIRED`) carries **exact basis-point calculations and clickable source citations** — zero hallucinated numbers, zero custodial keys.

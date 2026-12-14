@@ -15,6 +15,7 @@ import {
   auditDaoTreasuryPolicy,
   attributeTokenMove,
 } from '../src/engine/agent_core.js';
+import { buildMcpManifest, handleJsonRpcMessage } from '../api/mcp.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MCP_PATH = path.resolve(__dirname, '..', 'mcp-server.mjs');
@@ -293,4 +294,26 @@ test('20. Autonomous CLI prints clean help output with zero runtime dependencies
   assert.equal(cp.status, 0, cp.stderr);
   assert.match(cp.stdout, /SolGuard Agent CLI/);
   assert.match(cp.stdout, /node cli\.mjs guard/);
+});
+
+test('21. Remote Streamable HTTP MCP handler supports initialize, tools/list, and manifest cleanly', async () => {
+  const manifest = buildMcpManifest('https://solguard-agent-mcp.vercel.app');
+  assert.equal(manifest.toolsCount, 5);
+  assert.equal(manifest.endpoint, 'https://solguard-agent-mcp.vercel.app/api/mcp');
+
+  const init = await handleJsonRpcMessage({ jsonrpc: '2.0', id: 10, method: 'initialize', params: {} });
+  assert.equal(init.status, 200);
+  assert.equal(init.payload.result.serverInfo.version, '2.0.0');
+
+  const list = await handleJsonRpcMessage({ jsonrpc: '2.0', id: 11, method: 'tools/list', params: {} });
+  assert.equal(list.payload.result.tools.length, 5);
+
+  const errCall = await handleJsonRpcMessage({
+    jsonrpc: '2.0',
+    id: 12,
+    method: 'tools/call',
+    params: { name: 'solguard_treasury_policy_audit', arguments: { vault_address: 'NOT_A_WALLET' } },
+  });
+  const parsed = JSON.parse(errCall.payload.result.content[0].text);
+  assert.equal(parsed.ok, false);
 });
