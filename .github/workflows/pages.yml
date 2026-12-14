@@ -1,0 +1,53 @@
+name: Test & Deploy SolGuard Agent MCP to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  test-and-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run syntax checks, MCP JSON-RPC tests & deterministic unit tests
+        run: npm run check
+      - name: Stage static site artifact
+        run: |
+          mkdir -p _site/src/api _site/src/engine
+          cp index.html _site/
+          cp src/styles.css src/app.js _site/src/
+          cp src/api/client.js _site/src/api/
+          cp src/engine/agent_core.js _site/src/engine/
+          touch _site/.nojekyll
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: test-and-stage
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

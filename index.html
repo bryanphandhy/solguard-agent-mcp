@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolGuard Agent MCP — Grounded Solana AI Agent Guardrail, Due-Diligence &amp; Treasury Policy Runtime</title>
+  <meta name="description" content="Zero-dependency Model Context Protocol (MCP) Server, CLI & Live Web Agent Console powered by CoinGecko API + Jupiter + Squads v4 blueprints. Every agent decision is citation-grounded." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚡</div>
+        <div>
+          <div class="brand-name">SolGuard Agent MCP</div>
+          <div class="brand-sub">Grounded Solana AI Agent Guardrails · Stdio MCP Server + CLI + Web Runtime</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="mcp-pill mono">MCP JSON-RPC 2.0 · 5 Tools</span>
+        <a class="cg-pill" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">
+          <span class="cg-dot"></span>Data by CoinGecko API
+        </a>
+        <button id="btnApiModal" class="btn-icon" type="button" title="Optional CoinGecko API Key">⚙️</button>
+        <button id="btnTheme" class="btn-icon" type="button" title="Switch Light / Dark Mode">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <section class="hero">
+      <div class="kicker">ZERO-HALLUCINATION AGENT RUNTIME · CITATION-TRACEABLE DECISIONS ON SOLANA</div>
+      <h1>Autonomous agents that <span class="accent">verify before they act.</span></h1>
+      <p class="hero-copy">
+        Mount <code>node mcp-server.mjs</code> in Claude Desktop, Cursor, or Antigravity — or test all 5 grounded Solana agent tools live below. Every number traces directly to live CoinGecko &amp; Jupiter endpoints.
+      </p>
+
+      <nav class="tool-tabs" role="tablist" aria-label="SolGuard Agent Tools">
+        <button class="tool-tab active" data-tab="guard" role="tab" aria-selected="true" type="button">🛡️ Trade Price Guard</button>
+        <button class="tool-tab" data-tab="dd" role="tab" aria-selected="false" type="button">🔬 Token Due-Diligence</button>
+        <button class="tool-tab" data-tab="scout" role="tab" aria-selected="false" type="button">🛰️ New-Pool Scout</button>
+        <button class="tool-tab" data-tab="treasury" role="tab" aria-selected="false" type="button">🏦 Squads Treasury Policy</button>
+        <button class="tool-tab" data-tab="why" role="tab" aria-selected="false" type="button">❓ Why Did It Move?</button>
+        <button class="tool-tab" data-tab="mcp" role="tab" aria-selected="false" type="button">🔌 MCP &amp; CLI Setup</button>
+      </nav>
+    </section>
+
+    <div id="statusBanner" class="status-banner hidden" role="status"></div>
+
+    <!-- ==================== TAB 1: AGENT TRADE PRICE GUARD ==================== -->
+    <section id="panel-guard" class="tool-panel active" role="tabpanel">
+      <div class="split-grid">
+        <div class="card">
+          <h2>solguard_trade_price_check</h2>
+          <p class="muted">Compares a live Jupiter Swap v1 route against CoinGecko’s independent spot price + Solana pool depth and emits a hard <b>ALLOW / WARN / BLOCK</b> decision before an agent executes.</p>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="guardIn">Sell Token</label>
+              <select id="guardIn" class="input">
+                <option value="SOL" selected>SOL (Solana)</option>
+                <option value="USDC">USDC</option>
+                <option value="BONK">BONK</option>
+                <option value="JUP">JUP</option>
+                <option value="JTO">JTO</option>
+                <option value="WIF">WIF</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="guardOut">Buy Token</label>
+              <select id="guardOut" class="input">
+                <option value="USDC" selected>USDC</option>
+                <option value="SOL">SOL</option>
+                <option value="BONK">BONK</option>
+                <option value="JUP">JUP</option>
+                <option value="WIF">WIF</option>
+                <option value="PYTH">PYTH</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="guardAmt">Amount</label>
+              <input id="guardAmt" class="input mono" type="number" step="any" min="0.001" value="25" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="guardWarnBps">Warn Gap (bps)</label>
+              <input id="guardWarnBps" class="input mono" type="number" value="75" />
+            </div>
+            <div class="field">
+              <label for="guardBlockBps">Hard Block (bps)</label>
+              <input id="guardBlockBps" class="input mono" type="number" value="200" />
+            </div>
+            <div class="field">
+              <label for="guardMinTvl">Min Pool TVL ($)</label>
+              <input id="guardMinTvl" class="input mono" type="number" value="25000" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnRunGuard" class="btn-primary" type="button">Run Agent Guardrail</button>
+            <button id="btnGuardStress" class="btn-soft" type="button">Simulate Whale Size (5,000 SOL)</button>
+          </div>
+
+          <div class="rpc-box">
+            <div class="rpc-head">Equivalent MCP JSON-RPC 2.0 Call</div>
+            <pre id="guardRpcPreview" class="code-block mono"></pre>
+          </div>
+        </div>
+
+        <div id="guardOutput" class="card">
+          <div class="empty-state">Running live trade-guard check against CoinGecko spot &amp; Jupiter Swap v1…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TOKEN DUE-DILIGENCE AGENT ==================== -->
+    <section id="panel-dd" class="tool-panel" role="tabpanel">
+      <div class="card bar-card">
+        <div class="inline-bar">
+          <input id="ddTokenInput" class="input mono grow" type="text" value="BONK" placeholder="Enter Solana symbol (BONK, JUP, WIF) or Base58 mint" />
+          <button id="btnRunDd" class="btn-primary" type="button">Generate Cited Memo</button>
+        </div>
+        <div class="chip-row">
+          <span class="chip-lbl">Quick audit:</span>
+          <button class="chip-btn dd-chip" data-tok="BONK" type="button">BONK</button>
+          <button class="chip-btn dd-chip" data-tok="JUP" type="button">JUP</button>
+          <button class="chip-btn dd-chip" data-tok="WIF" type="button">WIF</button>
+          <button class="chip-btn dd-chip" data-tok="JTO" type="button">JTO</button>
+          <button class="chip-btn dd-chip" data-tok="SOL" type="button">SOL</button>
+        </div>
+      </div>
+      <div id="ddOutput" class="card"><div class="empty-state">Click <b>Generate Cited Memo</b> to gather live CoinGecko + Jupiter security &amp; exit data.</div></div>
+    </section>
+
+    <!-- ==================== TAB 3: NEW-POOL SCOUT AGENT ==================== -->
+    <section id="panel-scout" class="tool-panel" role="tabpanel">
+      <div class="card bar-card">
+        <div class="form-row">
+          <div class="field">
+            <label for="scoutMinTvl">Min Pool TVL ($)</label>
+            <input id="scoutMinTvl" class="input mono" type="number" value="50000" />
+          </div>
+          <div class="field">
+            <label for="scoutMinVol">Min 24h Vol ($)</label>
+            <input id="scoutMinVol" class="input mono" type="number" value="25000" />
+          </div>
+          <div class="field">
+            <label for="scoutMaxSell">Max Sell Share (%)</label>
+            <input id="scoutMaxSell" class="input mono" type="number" value="68" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button id="btnRunScout" class="btn-primary" style="width:100%;" type="button">Run Pool Scout</button>
+          </div>
+        </div>
+      </div>
+      <div id="scoutOutput" class="card"><div class="empty-state">Click <b>Run Pool Scout</b> to screen live Solana new &amp; trending pools from CoinGecko Onchain.</div></div>
+    </section>
+
+    <!-- ==================== TAB 4: SQUADS DAO TREASURY POLICY AGENT ==================== -->
+    <section id="panel-treasury" class="tool-panel" role="tabpanel">
+      <div class="card bar-card">
+        <div class="form-row">
+          <div class="field grow">
+            <label for="vaultAddr">DAO / Squads Multisig Vault (Solana Base58)</label>
+            <input id="vaultAddr" class="input mono" type="text" value="GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ" />
+          </div>
+          <div class="field" style="max-width:165px;">
+            <label for="minStablePct">Min Stable Runway (%)</label>
+            <input id="minStablePct" class="input mono" type="number" value="25" />
+          </div>
+          <div class="field" style="max-width:165px;">
+            <label for="maxSinglePct">Max Single Token (%)</label>
+            <input id="maxSinglePct" class="input mono" type="number" value="50" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button id="btnRunTreasury" class="btn-primary" type="button">Audit Policy</button>
+          </div>
+        </div>
+        <div class="chip-row">
+          <span class="chip-lbl">Sample vaults:</span>
+          <button class="chip-btn vault-chip" data-addr="GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ" data-stable="25" type="button">Solana Treasury (Compliant)</button>
+          <button class="chip-btn vault-chip" data-addr="GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ" data-stable="95" type="button">Strict 95% Stable Rule (Triggers Squads Draft)</button>
+        </div>
+      </div>
+      <div id="treasuryOutput" class="card"><div class="empty-state">Click <b>Audit Policy</b> to evaluate stablecoin runway &amp; draft an unsigned Squads v4 proposal.</div></div>
+    </section>
+
+    <!-- ==================== TAB 5: WHY DID IT MOVE? AGENT ==================== -->
+    <section id="panel-why" class="tool-panel" role="tabpanel">
+      <div class="card bar-card">
+        <div class="inline-bar">
+          <input id="whyTokenInput" class="input mono grow" type="text" value="JUP" placeholder="Token symbol (BONK, JUP, WIF, JTO)" />
+          <button id="btnRunWhy" class="btn-primary" type="button">Explain 24h Move</button>
+        </div>
+        <div class="chip-row">
+          <span class="chip-lbl">Quick explain:</span>
+          <button class="chip-btn why-chip" data-tok="JUP" type="button">JUP</button>
+          <button class="chip-btn why-chip" data-tok="BONK" type="button">BONK</button>
+          <button class="chip-btn why-chip" data-tok="WIF" type="button">WIF</button>
+          <button class="chip-btn why-chip" data-tok="JTO" type="button">JTO</button>
+        </div>
+      </div>
+      <div id="whyOutput" class="card"><div class="empty-state">Click <b>Explain 24h Move</b> to decompose SOL beta vs CoinGecko sector rotation vs on-chain volume.</div></div>
+    </section>
+
+    <!-- ==================== TAB 6: MCP SERVER & CLI SETUP ==================== -->
+    <section id="panel-mcp" class="tool-panel" role="tabpanel">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. Mount in Claude Desktop / Cursor / Antigravity</h2>
+            <button id="btnCopyMcpCfg" class="btn-primary" type="button">Copy JSON</button>
+          </div>
+          <p class="muted">Zero npm install required — pure Node 20+ stdio JSON-RPC 2.0 MCP Server exposing all 5 citation-grounded tools.</p>
+          <pre id="mcpConfigBlock" class="code-block mono">{
+  "mcpServers": {
+    "solguard-agent-mcp": {
+      "command": "node",
+      "args": ["/path/to/solguard-agent-mcp/mcp-server.mjs"],
+      "env": {
+        "COINGECKO_API_KEY": ""
+      }
+    }
+  }
+}</pre>
+        </div>
+
+        <div class="card">
+          <h2>2. Autonomous CLI &amp; Cron Usage</h2>
+          <p class="muted">Run any grounded check directly from CI, shell scripts, or 24/7 Telegram/Discord alerting pipelines:</p>
+          <pre class="code-block mono"># 1. Guard an agent trade (ALLOW / WARN / BLOCK)
+node cli.mjs guard SOL USDC 25
+
+# 2. Generate a citation-grounded token due-diligence memo
+node cli.mjs dd BONK
+
+# 3. Screen live Solana pools &amp; filter rugs
+node cli.mjs scout 50000
+
+# 4. Audit a DAO / Squads vault against runway rules
+node cli.mjs treasury GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ
+
+# 5. Attribute a 24h move across SOL beta &amp; CoinGecko sectors
+node cli.mjs why JUP</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>SolGuard Agent MCP</strong> · Real Stdio MCP Server + CLI + Web Console · MIT · Never Auto-Signs Custodial Transfers</div>
+      <div class="footer-right">
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko API</a>
+        <span>·</span>
+        <span id="footerTelemetry" class="mono">Tier: PUBLIC · Live: 0 · Cache: 0</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="apiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 id="apiModalTitle">CoinGecko API Settings (Optional)</h3>
+        <button id="btnCloseApiModal" class="btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="muted">Works free via public CoinGecko &amp; GeckoTerminal APIs with SWR caching. Optional keys stay strictly in browser <code>sessionStorage</code>.</p>
+      <div class="field">
+        <label for="cgTierInput">Tier</label>
+        <select id="cgTierInput" class="input">
+          <option value="public">Public Free</option>
+          <option value="demo">CoinGecko Demo Key</option>
+          <option value="pro">CoinGecko Analyst / Pro Key</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cgKeyInput">API Key (session-only)</label>
+        <input id="cgKeyInput" class="input mono" type="password" placeholder="Optional CG-..." autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button id="btnClearApiKey" class="btn-soft" type="button">Reset Free</button>
+        <button id="btnSaveApiKey" class="btn-primary" type="button">Save Session</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "solguard-agent-mcp",
+  "version": "1.0.0",
+  "description": "Grounded Solana AI Agent Guardrail, Due-Diligence Memo, New-Pool Scout & Squads Treasury Policy Engine — Real Stdio MCP Server + CLI + Live Web Console powered by CoinGecko API & Jupiter.",
+  "type": "module",
+  "bin": {
+    "solguard-mcp": "./mcp-server.mjs",
+    "solguard": "./cli.mjs"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "mcp": "node mcp-server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check server.mjs && node --check mcp-server.mjs && node --check cli.mjs && node --check src/engine/agent_core.js && node --check src/api/client.js && node --check src/app.js && npm test"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "jupiter",
+    "squads",
+    "guardrails",
+    "due-diligence"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
